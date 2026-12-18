@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Anatomy Showdown</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="claude:search" content="A four-level multiple-choice study game on human anatomy for a 10th grade biology quiz: tissues, skeleton and muscles, blood and nerves, breathing, digestion and waste removal. 80 questions with a lesson before each level, missed questions that come back until answered, hints, streak scoring, stars and a missed-question replay. Basketball scoreboard styling in navy and orange.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Layout: one centered column, scoreboard header, big tap targets for phone play. */
+:root{
+  --navy:#0E1A38; --panel:#172652; --panel2:#1F3270; --line:#2E4488;
+  --orange:#F77F00; --orange-soft:#FFB45E; --ink:#F4F6FB; --mute:#A9B6D9;
+  --good:#3DDC97; --bad:#FF6B7A;
+  --display:"Barlow Condensed","Arial Narrow",Impact,sans-serif;
+  --body:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  color-scheme:dark;
+}
+html,body{background:var(--navy)}
+body{color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.45;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 40px}
+*{box-sizing:border-box}
+#app{max-width:680px;margin:0 auto}
+h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance;letter-spacing:.01em}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+.top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.brand h1{font-size:44px;line-height:.95;font-weight:800;text-transform:uppercase}
+.brand h1 span{color:var(--orange)}
+.brand p{margin:6px 0 0;color:var(--mute);font-size:14px}
+.board{display:flex;gap:8px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 12px;min-width:76px;text-align:center}
+.stat b{display:block;font-family:var(--display);font-size:26px;line-height:1;font-variant-numeric:tabular-nums;color:var(--orange-soft)}
+.stat small{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.levels{display:grid;gap:12px}
+.lvl{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;text-align:left;width:100%;
+  background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;min-height:88px}
+.lvl:hover:not(:disabled){background:var(--panel2)}
+.lvl:disabled{opacity:.5;cursor:not-allowed}
+.num{font-family:var(--display);font-weight:800;font-size:44px;line-height:1;color:var(--orange);width:44px;text-align:center}
+.lvl h2{font-size:26px;font-weight:700;text-transform:uppercase}
+.lvl p{margin:2px 0 0;color:var(--mute);font-size:14px}
+.meta{text-align:right;font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
+.stars{font-size:22px;letter-spacing:2px;color:var(--orange);line-height:1}
+.stars .off{color:var(--line)}
+.note{margin-top:18px;padding:14px 16px;border:1px dashed var(--line);border-radius:10px;color:var(--mute);font-size:14px}
+.champ{background:var(--orange);color:#1A1204;border-radius:10px;padding:16px;margin-bottom:14px}
+.champ h2{font-size:30px;text-transform:uppercase;font-weight:800}
+.champ p{margin:4px 0 0;font-weight:500}
+/* play */
+.bar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.link{background:none;border:0;color:var(--mute);padding:8px 0;font-size:14px;text-decoration:underline;text-underline-offset:3px}
+.tag{font-family:var(--display);font-weight:700;font-size:18px;text-transform:uppercase;color:var(--orange-soft);letter-spacing:.04em}
+.prog{height:8px;background:var(--panel);border-radius:99px;overflow:hidden;margin-bottom:16px}
+.prog i{display:block;height:100%;background:var(--orange);transition:width .25s}
+.qcard{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px}
+.qn{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);display:flex;justify-content:space-between;gap:8px}
+.q{font-family:var(--display);font-weight:700;font-size:28px;line-height:1.1;margin:8px 0 16px}
+.opts{display:grid;gap:10px}
+.opt{display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:center;text-align:left;width:100%;
+  background:var(--navy);border:2px solid var(--line);border-radius:10px;padding:12px;min-height:56px}
+.opt .k{font-family:var(--display);font-weight:800;font-size:20px;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--panel2);color:var(--orange-soft)}
+.opt:hover:not(:disabled){border-color:var(--orange)}
+.opt:disabled{cursor:default}
+.opt.right{border-color:var(--good);background:rgba(61,220,151,.14)}
+.opt.right .k{background:var(--good);color:#06281A}
+.opt.wrong{border-color:var(--bad);background:rgba(255,107,122,.14)}
+.opt.wrong .k{background:var(--bad);color:#2B0610}
+.opt.dim{opacity:.55}
+.hintrow{margin-top:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.btn{background:var(--orange);color:#1A1204;border:0;border-radius:8px;padding:12px 18px;font-weight:600;min-height:48px}
+.btn:hover{background:var(--orange-soft)}
+.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.btn.ghost:hover{border-color:var(--orange);background:transparent}
+.hint{margin-top:10px;padding:10px 12px;border-left:4px solid var(--orange);background:var(--navy);border-radius:0 8px 8px 0;color:var(--orange-soft);font-size:15px}
+.fb{margin-top:14px;padding:14px;border-radius:10px;border:1px solid var(--line);background:var(--navy)}
+.fb h3{font-size:24px;text-transform:uppercase;font-weight:800}
+.fb.good h3{color:var(--good)} .fb.bad h3{color:var(--bad)}
+.fb p{margin:6px 0 12px;color:var(--ink)}
+/* results */
+.res{text-align:center;padding:10px 0}
+.res .stars{font-size:46px;margin:6px 0}
+.res h2{font-size:42px;text-transform:uppercase;font-weight:800}
+.big{display:flex;justify-content:center;gap:10px;margin:14px 0;flex-wrap:wrap}
+.miss{margin-top:16px;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:6px 14px}
+.miss h3{font-size:22px;text-transform:uppercase;margin:10px 0 4px;color:var(--orange-soft)}
+.miss div{padding:10px 0;border-top:1px solid var(--line);font-size:15px}
+.miss div:first-of-type{border-top:0}
+.miss b{color:var(--good)}
+.film{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px}
+.film ol{margin:12px 0 0;padding-left:22px;display:grid;gap:10px}
+.film li{font-size:16px}
+.film b{color:var(--orange-soft)}
+.acts{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:18px}
+@media (max-width:420px){.brand h1{font-size:36px}.q{font-size:24px}.lvl{grid-template-columns:auto 1fr}.meta{grid-column:1/-1;text-align:left}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+<div id="app"></div>
+<script>
+var KEY="anatomy-showdown-v1";
+var LV=[
+ {n:"Tip-Off",s:"Tissues and organ systems"},
+ {n:"First Half",s:"Skeleton and muscles"},
+ {n:"Second Half",s:"Blood, nerves and the heart"},
+ {n:"Overtime",s:"Breathing, digestion and waste"},
+ {n:"Game 7",s:"Every question plus 30 harder ones. One miss sends you back to zero"}
+];
+var FILM=[
+ ["Cells group into <b>tissues</b>, tissues into <b>organs</b>, organs into <b>organ systems</b>. Like players, a lineup, then the whole team.",
+  "<b>4 tissue types:</b> Epithelial (covers and lines, like skin), Connective (ligaments, tendons, cartilage), Muscle (movement), Nerve (signals).",
+  "<b>3 muscle types:</b> smooth (inside organs), cardiac (heart), skeletal (moves bones).",
+  "Nerve cells are called <b>neurons</b>. There are <b>10</b> major organ systems."],
+ ["Skeleton jobs: <b>support</b>, <b>protect</b> (brain, heart, lungs), <b>attach</b> muscles.",
+  "<b>Tendon = muscle to bone.</b> Memory trick: Tendon Takes muscle to bone.",
+  "<b>Ligament = bone to bone.</b> Memory trick: Ligaments Link bones. SGA's ACL is a ligament.",
+  "Cartilage is the flexible cushion. Fractures: <b>hairline</b> (thin crack), <b>simple</b> (clean break), <b>compound</b> (through the skin).",
+  "Muscles <b>contract</b> (shorten), pull the tendon, and the bone moves. They work in <b>opposite pairs</b>. Swollen tendon = tendinitis."],
+ ["Circulatory job: <b>transport</b> oxygen, carbon dioxide, nutrients, hormones, wastes. Heart = the generator at Freddy's, vessels = the wiring.",
+  "<b>Arteries = Away</b> from the heart. <b>Veins</b> come back. <b>Capillaries</b> are tiny, where exchange happens.",
+  "Blood: <b>red cells</b> carry oxygen, <b>white cells</b> fight disease, <b>platelets</b> clot, <b>plasma</b> is the liquid.",
+  "Type <b>O</b> donates to everyone. Type <b>AB</b> receives from everyone.",
+  "Nervous system relays <b>electrical signals</b>. <b>CNS = brain + spinal cord.</b> Like FNAF cameras sending feeds to the office."],
+ ["Respiratory: <b>oxygen in, carbon dioxide out</b>. Air path: nose, trachea, bronchi, bronchioles, <b>alveoli</b> (air sacs).",
+  "Digestive: break down and absorb nutrients. Food path: <b>mouth, esophagus, stomach, small intestine, large intestine</b>.",
+  "Carbs start in the <b>mouth</b>. Proteins start in the <b>stomach</b>. Most absorbing happens in the <b>small intestine</b>.",
+  "Excretory: removes wastes, toxins, extra water. Path: <b>kidney, ureter, bladder, urethra</b>. Aorta and vena cava are blood vessels.",
+  "Skin layers top to bottom: <b>epidermis, dermis, hypodermis</b> (fat lives in the hypodermis)."],
+ ["<b>Game 7 rules:</b> all 80 questions in random order, no hints. One wrong answer and the count goes back to zero. Everything from levels 1 to 4 is in here, plus these new facts.",
+  "More systems: <b>integumentary</b> (skin, hair, nails), <b>endocrine</b> (hormones from glands like the thyroid), lymphatic and immune. <b>Blood is a connective tissue.</b>",
+  "Heart: the <b>right atrium</b> receives oxygen-poor blood from the body and the right side sends it to the lungs. The <b>left side</b> pumps oxygen-rich blood out through the <b>aorta</b>, the largest artery. <b>Pulmonary arteries</b> are the exception: they carry oxygen-poor blood to the lungs.",
+  "<b>Hemoglobin</b> is the protein in red blood cells that grabs oxygen. <b>Red bone marrow</b> makes blood cells. Type <b>AB</b> receives from everyone.",
+  "Neurons: <b>dendrites</b> receive signals, the <b>axon</b> sends them. Brain: <b>cerebrum</b> thinks, <b>cerebellum</b> runs balance and coordination (Wemby's footwork), <b>brain stem</b> runs breathing and heart rate on autopilot.",
+  "Breathing: the <b>diaphragm</b> contracts to pull air in. The <b>epiglottis</b> covers the trachea when you swallow. Oxygen moves from alveoli into blood by <b>diffusion</b>.",
+  "Digestion: <b>peristalsis</b> is the squeeze wave that moves food. Enzymes: <b>amylase</b> (carbs, mouth), <b>pepsin</b> (protein, stomach), <b>lipase</b> (fats). The <b>liver makes bile</b>, the gallbladder stores it. <b>Villi</b> add surface area. The <b>large intestine absorbs water</b>.",
+  "Excretory: <b>nephrons</b> are the kidney's filters. <b>Urea</b> is a nitrogen waste from breaking down protein.",
+  "Smooth and cardiac muscle are <b>involuntary</b>, skeletal is voluntary. Joints: <b>hinge</b> (knee, elbow), <b>ball and socket</b> (shoulder, hip). <b>Homeostasis</b> keeps your insides stable, like sweating to cool down. Sweat glands and hair follicles sit in the <b>dermis</b>."]
+];
+/* correct answer is always listed first, then options are shuffled at play time */
+var Q=[
+{l:0,q:"A group of similar cells that work together to do one job is called a...",o:["Tissue","Organ","Organ system","Organism"],h:"It is bigger than a single cell but smaller than an organ.",e:"Tissues are collections of similar cells that group together to perform a specialized function. Think of five players running one play."},
+{l:0,q:"Which list goes from smallest to largest?",o:["Cell, tissue, organ, organ system","Organ, cell, tissue, organ system","Tissue, cell, organ system, organ","Organ system, organ, cell, tissue"],h:"Start with the tiniest building block.",e:"Cells make tissues, tissues make organs, and organs team up as organ systems."},
+{l:0,q:"How many primary tissue types are in the human body?",o:["4","2","6","10"],h:"Epithelial, connective, muscle, and one more.",e:"Four: epithelial, connective, muscle and nerve. The number 10 is for organ systems."},
+{l:0,q:"Skin is an example of which tissue type?",o:["Epithelial","Connective","Muscle","Nerve"],h:"This tissue covers and lines surfaces.",e:"Epithelial tissue covers and lines the body. Skin is the classic example."},
+{l:0,q:"Ligaments, tendons and cartilage are all which tissue type?",o:["Connective","Epithelial","Muscle","Nerve"],h:"They connect and support.",e:"All three are connective tissue."},
+{l:0,q:"Nerve cells have a special name. What is it?",o:["Neurons","Alveoli","Platelets","Tendons"],h:"Starts with N.",e:"Nerve cells are called neurons. They are the camera feeds of the body, sending signals to the brain."},
+{l:0,q:"Which tissue type has the main job of making movement?",o:["Muscle","Epithelial","Connective","Nerve"],h:"Think biceps.",e:"Muscle tissue contracts to create movement."},
+{l:0,q:"Name the three kinds of muscle tissue.",o:["Smooth, cardiac, skeletal","Smooth, rough, skeletal","Cardiac, nerve, skeletal","Smooth, cardiac, connective"],h:"One is in the heart, one moves bones, one is inside organs.",e:"Smooth, cardiac and skeletal."},
+{l:0,q:"The heart is made mostly of which muscle type?",o:["Cardiac","Smooth","Skeletal","Epithelial"],h:"The name sounds like the organ.",e:"Cardiac muscle makes up the heart."},
+{l:0,q:"An organ system is made of...",o:["Two or more organs working together","One organ working alone","Many identical cells","Only muscle tissue"],h:"Teamwork.",e:"Organ systems are two or more organs that work together to provide a common function."},
+{l:0,q:"How many major organ systems are in the human body, according to your notes?",o:["10","4","6","12"],h:"Your notes list them 1 through 10.",e:"There are 10 major organ systems."},
+{l:0,q:"Which of these is NOT one of the 4 primary tissue types?",o:["Digestive","Epithelial","Connective","Nerve"],h:"One of these is a whole system.",e:"Digestive is an organ system. The tissues are epithelial, connective, muscle and nerve."},
+
+{l:1,q:"What is the main role of the skeletal system?",o:["Support the body, protect organs and attach muscles","Pump blood","Break down food","Send electrical signals"],h:"It is the frame of the team.",e:"The skeleton supports, protects delicate organs and gives muscles places to attach."},
+{l:1,q:"Which organs does the skeletal system protect?",o:["Brain, heart and lungs","Skin and hair","Tendons and ligaments","Blood and plasma"],h:"Skull and rib cage.",e:"The skull protects the brain and the rib cage protects the heart and lungs."},
+{l:1,q:"Tendons connect...",o:["Muscle to bone","Bone to bone","Muscle to muscle","Skin to bone"],h:"Tendon = Takes muscle to bone.",e:"Tendons connect muscle to bone. When the muscle contracts it pulls the tendon, and the bone moves."},
+{l:1,q:"Ligaments connect...",o:["Bone to bone","Muscle to bone","Nerve to muscle","Skin to bone"],h:"Ligaments Link bones.",e:"Ligaments connect bone to bone and hold joints together."},
+{l:1,q:"Which tissue is the smooth, flexible cushion found at joints?",o:["Cartilage","Plasma","Alveoli","Neuron"],h:"It is connective tissue, not hard like bone.",e:"Cartilage is flexible connective tissue that cushions joints."},
+{l:1,q:"SGA tears his ACL. What did he injure?",o:["A ligament","A tendon","A neuron","A platelet"],h:"The ACL holds the thigh bone to the shin bone.",e:"The ACL connects bone to bone, so it is a ligament."},
+{l:1,q:"Which fracture is just a thin crack in the bone?",o:["Hairline","Simple","Compound","Smooth"],h:"As thin as a hair.",e:"A hairline fracture is a thin crack."},
+{l:1,q:"Which fracture has the broken bone poking through the skin?",o:["Compound","Hairline","Simple","Smooth"],h:"The bad one.",e:"In a compound fracture the bone breaks through the skin. A simple fracture is a clean break that stays inside."},
+{l:1,q:"When a muscle contracts, it...",o:["Shortens and pulls on a tendon","Gets longer and pushes the bone","Turns into bone","Stops all movement"],h:"Contract means to get smaller.",e:"The muscle shortens, pulls the tendon, and the tendon pulls the bone."},
+{l:1,q:"Muscles move limbs by working in...",o:["Opposite pairs","Single lines","Random groups","Circles"],h:"Like biceps and triceps.",e:"One muscle contracts while its partner relaxes, so muscles work in opposite pairs."},
+{l:1,q:"Smooth muscles move materials inside...",o:["Organs like the stomach and intestines","Bones like the femur","Only the heart","Only the skin"],h:"You do not control it on purpose.",e:"Smooth muscle moves food and other materials through organs such as the stomach and intestines."},
+{l:1,q:"Skeletal muscles are responsible for moving...",o:["Bones and the body","Food through the intestines","Air through the nose","Hormones in the blood"],h:"They attach to the skeleton.",e:"Skeletal muscles move the bones, which moves your body."},
+{l:1,q:"Tendinitis happens when a tendon is...",o:["Irritated or swollen","Turned into bone","Too short on purpose","Missing completely"],h:"The pull on it starts to hurt.",e:"With tendinitis the tendon is irritated or swollen, so the muscle pulling on it hurts."},
+
+{l:2,q:"What is the main role of the circulatory system?",o:["Transport nutrients, gases, hormones and wastes","Break down food","Protect the brain","Provide movement"],h:"Think delivery trucks.",e:"The circulatory system transports nutrients, gases, hormones and wastes throughout the body, like the power lines running through Freddy's."},
+{l:2,q:"Which are the three types of blood vessels?",o:["Arteries, veins, capillaries","Arteries, ligaments, veins","Veins, tendons, capillaries","Capillaries, alveoli, arteries"],h:"None of them are in the skeleton.",e:"Arteries, veins and capillaries."},
+{l:2,q:"Arteries carry blood...",o:["Away from the heart","Toward the heart","Only to the lungs","Only to the kidneys"],h:"Arteries = Away.",e:"Arteries carry blood away from the heart."},
+{l:2,q:"Veins carry blood...",o:["Back toward the heart","Away from the heart","Only to the brain","Only to the stomach"],h:"The opposite of arteries.",e:"Veins return blood to the heart."},
+{l:2,q:"Which vessels are tiny and let materials pass in and out?",o:["Capillaries","Arteries","Veins","Bronchi"],h:"The smallest vessels.",e:"Capillaries are tiny, thin vessels where oxygen, nutrients and wastes are exchanged."},
+{l:2,q:"Which part of the blood carries oxygen?",o:["Red blood cells","White blood cells","Platelets","Plasma"],h:"The color of blood.",e:"Red blood cells carry oxygen to all parts of the body."},
+{l:2,q:"White blood cells...",o:["Fight disease","Carry oxygen","Clot blood","Make up the liquid part"],h:"The immune system defenders.",e:"White blood cells fight disease and make up your immune system."},
+{l:2,q:"Platelets help the body...",o:["Clot blood to close cuts","Fight germs","Carry oxygen","Digest food"],h:"A cut stops bleeding.",e:"Platelets clot the blood when there are cuts or open wounds."},
+{l:2,q:"The liquid part of blood is called...",o:["Plasma","Platelets","Alveoli","Cartilage"],h:"It is yellowish and makes up the fluid.",e:"Plasma is the liquid part of blood. It is given to patients with clotting problems."},
+{l:2,q:"Which blood type is the universal donor?",o:["O","AB","A","B"],h:"The letter that looks like a zero.",e:"Type O can donate to everyone. Type AB can receive from everyone."},
+{l:2,q:"What does CNS stand for?",o:["Central Nervous System","Circulatory Nerve System","Cell Network Signal","Central Neuron Source"],h:"Central is the first word.",e:"CNS is the Central Nervous System."},
+{l:2,q:"The central nervous system is made of the...",o:["Brain and spinal cord","Heart and lungs","Stomach and intestines","Kidneys and bladder"],h:"The control room and the cable down your back.",e:"The CNS is the brain and spinal cord. Peripheral nerves reach the rest of the body."},
+{l:2,q:"What is the main role of the nervous system?",o:["Relay electrical signals through the body","Move blood","Absorb nutrients","Support the body"],h:"Think camera feeds sending signals to the office.",e:"The nervous system relays electrical signals and directs behavior and movement."},
+
+{l:3,q:"What is the main role of the respiratory system?",o:["Gas exchange: oxygen in, carbon dioxide out","Pump blood","Remove liquid waste","Break down proteins"],h:"Breathe in, breathe out.",e:"The respiratory system takes oxygen in from the air and expels carbon dioxide."},
+{l:3,q:"Which list shows the path of air?",o:["Nose, trachea, bronchi, bronchioles, alveoli","Nose, alveoli, trachea, bronchi","Trachea, nose, bronchioles, bronchi","Bronchi, trachea, alveoli, nose"],h:"The tubes get smaller as they go deeper.",e:"Air goes through the nose, trachea, bronchi, bronchioles and ends in the alveoli."},
+{l:3,q:"The tiny air sacs in the lungs are called...",o:["Alveoli","Neurons","Capillaries","Platelets"],h:"Gas exchange happens here.",e:"Alveoli are the air sacs where oxygen and carbon dioxide are exchanged."},
+{l:3,q:"What is the main role of the digestive system?",o:["Break down and absorb nutrients","Exchange gases","Relay signals","Clot blood"],h:"Food in, nutrients out.",e:"The digestive system breaks down food and absorbs the nutrients needed for growth and maintenance."},
+{l:3,q:"Which path does food follow?",o:["Mouth, esophagus, stomach, small intestine, large intestine","Mouth, stomach, esophagus, large intestine, small intestine","Esophagus, mouth, small intestine, stomach","Stomach, mouth, esophagus, small intestine"],h:"Follow one bite from the first chew.",e:"Mouth, esophagus, stomach, small intestine, large intestine."},
+{l:3,q:"Where does most nutrient absorption happen?",o:["Small intestine","Stomach","Mouth","Esophagus"],h:"It is long and has a huge surface.",e:"Most nutrients are absorbed in the small intestine."},
+{l:3,q:"Where does carbohydrate digestion start?",o:["Mouth","Stomach","Small intestine","Large intestine"],h:"Chew a cracker for a while and it tastes sweet.",e:"Carbohydrate digestion starts in the mouth with enzymes in saliva."},
+{l:3,q:"Where does protein digestion start?",o:["Stomach","Mouth","Esophagus","Large intestine"],h:"Stomach acid and enzymes get to work.",e:"Protein digestion starts in the stomach."},
+{l:3,q:"What is the main role of the excretory system?",o:["Remove metabolic wastes, toxins and extra water","Carry oxygen","Move bones","Fight disease"],h:"Taking out the trash.",e:"The excretory system removes wastes, toxins and excess water or nutrients from the circulatory system."},
+{l:3,q:"Which tube carries urine from the kidney to the bladder?",o:["Ureter","Urethra","Aorta","Trachea"],h:"The urethra is the exit tube.",e:"Kidney, ureter, bladder, urethra. The ureter connects the kidney to the bladder."},
+{l:3,q:"Put the skin layers in order from the surface down.",o:["Epidermis, dermis, hypodermis","Dermis, epidermis, hypodermis","Hypodermis, dermis, epidermis","Epidermis, hypodermis, dermis"],h:"Epi means on top.",e:"Epidermis on top, then dermis, then hypodermis. Fat (adipose) tissue sits in the deepest layer."},
+{l:4,q:"Which organ system includes the skin, hair and nails?",o:["Integumentary","Excretory","Endocrine","Lymphatic"],h:"",e:"The integumentary system. Skin is the largest organ in the body."},
+{l:4,q:"Which organ system makes hormones using glands like the thyroid?",o:["Endocrine","Nervous","Integumentary","Lymphatic"],h:"",e:"The endocrine system uses glands to release hormones into the blood."},
+{l:4,q:"Blood is classified as which tissue type?",o:["Connective","Epithelial","Muscle","Nerve"],h:"",e:"Blood is a liquid connective tissue."},
+{l:4,q:"Which side of the heart pumps oxygen-rich blood out to the body?",o:["Left side","Right side","Only the atria","Only the right ventricle"],h:"",e:"The left side pumps oxygen-rich blood to the body. The right side sends oxygen-poor blood to the lungs."},
+{l:4,q:"Which chamber of the heart receives oxygen-poor blood coming back from the body?",o:["Right atrium","Left atrium","Left ventricle","Right ventricle"],h:"",e:"Blood from the body returns through the vena cava into the right atrium."},
+{l:4,q:"The largest artery in the body is the...",o:["Aorta","Vena cava","Pulmonary vein","Carotid artery"],h:"",e:"The aorta leaves the left ventricle and carries oxygen-rich blood to the body. The vena cava is the largest vein."},
+{l:4,q:"Pulmonary arteries are an exception to the rule because they carry...",o:["Oxygen-poor blood to the lungs","Oxygen-rich blood to the body","Blood toward the heart","Only plasma"],h:"",e:"Arteries still go away from the heart, but pulmonary arteries carry oxygen-poor blood to the lungs to pick up oxygen."},
+{l:4,q:"Which protein in red blood cells grabs onto oxygen?",o:["Hemoglobin","Plasma","Keratin","Insulin"],h:"",e:"Hemoglobin holds oxygen and gives blood its red color."},
+{l:4,q:"Which blood type can receive blood from every type?",o:["AB","O","A","B"],h:"",e:"AB is the universal recipient. O is the universal donor."},
+{l:4,q:"Where are most blood cells made?",o:["Red bone marrow","Heart","Kidneys","Lungs"],h:"",e:"Red bone marrow inside bones makes red cells, white cells and platelets. One more reason the skeletal system matters."},
+{l:4,q:"Which part of a neuron receives signals?",o:["Dendrites","Axon","Axon terminal","Myelin sheath"],h:"",e:"Dendrites receive the signal and the axon sends it on."},
+{l:4,q:"Which part of the brain controls balance and coordination?",o:["Cerebellum","Cerebrum","Brain stem","Spinal cord"],h:"",e:"The cerebellum handles balance and coordination, like Wemby's footwork. The cerebrum handles thinking."},
+{l:4,q:"Which part of the brain controls breathing and heart rate automatically?",o:["Brain stem","Cerebrum","Cerebellum","Spinal nerves"],h:"",e:"The brain stem runs automatic functions like breathing and heart rate."},
+{l:4,q:"Which muscle contracts to pull air into the lungs?",o:["Diaphragm","Biceps","Cardiac muscle","Trachea"],h:"",e:"The diaphragm, a sheet of muscle under the lungs, contracts and pulls air in."},
+{l:4,q:"Which flap keeps food from going down the trachea when you swallow?",o:["Epiglottis","Esophagus","Larynx","Uvula"],h:"",e:"The epiglottis covers the trachea so food goes down the esophagus."},
+{l:4,q:"Wave-like smooth muscle contractions that push food through the digestive tract are called...",o:["Peristalsis","Diffusion","Respiration","Filtration"],h:"",e:"Peristalsis is smooth muscle squeezing food along, like a toothpaste tube."},
+{l:4,q:"Which enzyme in saliva starts breaking down carbohydrates?",o:["Amylase","Pepsin","Lipase","Hemoglobin"],h:"",e:"Amylase starts carbohydrate digestion in the mouth."},
+{l:4,q:"Which enzyme breaks down protein in the stomach?",o:["Pepsin","Amylase","Lipase","Insulin"],h:"",e:"Pepsin works in the acid of the stomach to break down protein."},
+{l:4,q:"Which enzyme breaks down fats (lipids)?",o:["Lipase","Amylase","Pepsin","Bile"],h:"",e:"Lipase breaks down fats. Bile is not an enzyme: it breaks fat into small droplets so lipase can work faster."},
+{l:4,q:"Which organ makes bile, which helps break up fats?",o:["Liver","Gallbladder","Pancreas","Stomach"],h:"",e:"The liver makes bile and the gallbladder stores it."},
+{l:4,q:"Tiny finger-like villi in the small intestine help by...",o:["Increasing surface area to absorb more nutrients","Pushing food backward","Making bile","Filtering blood"],h:"",e:"Villi add huge surface area, so more nutrients get absorbed."},
+{l:4,q:"What is the main job of the large intestine?",o:["Absorb water","Start protein digestion","Make bile","Exchange gases"],h:"",e:"The large intestine absorbs water from what is left of the food."},
+{l:4,q:"The tiny filtering units inside the kidney are called...",o:["Nephrons","Neurons","Alveoli","Villi"],h:"",e:"Each kidney has about a million nephrons that filter the blood."},
+{l:4,q:"Urea, removed by the kidneys, is a waste that contains...",o:["Nitrogen","Oxygen","Calcium","Iron"],h:"",e:"Urea is a nitrogen waste made when the body breaks down proteins."},
+{l:4,q:"Which muscle types are involuntary (they work without you thinking)?",o:["Smooth and cardiac","Skeletal and smooth","Skeletal only","Cardiac and skeletal"],h:"",e:"Smooth and cardiac muscle are involuntary. Skeletal muscle is voluntary."},
+{l:4,q:"The knee and elbow are which type of joint?",o:["Hinge","Ball and socket","Pivot","Fixed"],h:"",e:"Hinge joints bend one way, like a door."},
+{l:4,q:"The shoulder and hip are which type of joint?",o:["Ball and socket","Hinge","Gliding","Fixed"],h:"",e:"Ball and socket joints move in almost every direction."},
+{l:4,q:"Sweating on a hot day to cool down is an example of...",o:["Homeostasis","Digestion","Peristalsis","Respiration"],h:"",e:"Homeostasis is the body keeping its inside conditions stable."},
+{l:4,q:"Sweat glands and hair follicles are found mainly in which skin layer?",o:["Dermis","Epidermis","Hypodermis","Cartilage"],h:"",e:"The dermis holds sweat glands, hair follicles, nerves and blood vessels."},
+{l:4,q:"Oxygen moves from the alveoli into the blood by...",o:["Diffusion","Peristalsis","Filtration","Clotting"],h:"",e:"Diffusion: molecules move from high concentration to low concentration. Same idea as your Transport unit."},
+{l:3,q:"The aorta and vena cava, labeled next to the kidneys in your notes, belong to which system?",o:["Circulatory","Excretory","Digestive","Nervous"],h:"They are big blood vessels.",e:"The aorta and vena cava are large blood vessels, so they are part of the circulatory system. Kidneys filter the blood passing through them."}
+];
+
+var P=load(), G=null, app=document.getElementById("app");
+function load(){try{var r=localStorage.getItem(KEY);if(r){var p=JSON.parse(r);if(p&&p.lv&&p.lv.length>=4){while(p.lv.length<5)p.lv.push(null);p.best7=p.best7||0;return p}}}catch(e){}return{lv:[null,null,null,null,null],best7:0}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+function unlocked(i){return i===0||!!(P.lv[i-1]&&P.lv[i-1].pct>=60)}
+function totalScore(){return P.lv.slice(0,4).reduce(function(s,x){return s+(x?x.score:0)},0)}
+function starsFor(p){return p>=90?3:p>=75?2:p>=60?1:0}
+function starHtml(n){var s="";for(var i=0;i<3;i++)s+=i<n?"★":'<span class="off">★</span>';return '<span class="stars" aria-label="'+n+' of 3 stars">'+s+'</span>'}
+function prep(q){var o=shuffle(q.o);return{q:q.q,a:q.o[0],opts:o,h:q.h,e:q.e}}
+
+function home(){
+  G=null;
+  var done=P.lv.slice(0,4).filter(function(x){return x&&x.pct>=60}).length;
+  var all3=P.lv.slice(0,4).every(function(x){return x&&x.stars===3});
+  var h='<div class="top"><div class="brand"><h1>Anatomy <span>Showdown</span></h1><p>80 questions. 5 levels. Basic Anatomy quiz prep.</p></div>'+
+   '<div class="board"><div class="stat"><b>'+totalScore()+'</b><small>Points</small></div><div class="stat"><b>'+done+'/4</b><small>Levels</small></div></div></div>';
+  if(done===4)h+='<div class="champ"><h2>'+(all3?"Perfect season":"Champion")+'</h2><p>All four levels cleared. '+(all3?"Three stars everywhere. You are ready.":"Replay any level under 3 stars to lock it in before the quiz.")+'</p></div>';
+  h+='<div class="levels">';
+  LV.forEach(function(l,i){
+    var r=P.lv[i],u=unlocked(i),n=i===4?Q.length:Q.filter(function(q){return q.l===i}).length;
+    h+='<button class="lvl" data-lv="'+i+'"'+(u?'':' disabled')+'><div class="num">'+(i+1)+'</div><div><h2>'+l.n+'</h2><p>'+l.s+' &middot; '+n+' questions</p></div>'+
+      '<div class="meta">'+(i===4?(u?(r?'<div class="stars">CHAMP</div><div>Won it</div>':'<div>Best run '+(P.best7||0)+'/'+Q.length+'</div>'):'<div>Locked<br>Clear level 4</div>'):(u?(r?starHtml(r.stars)+'<div>Best '+r.pct+'%</div>':'<div>Not played</div>'):'<div>Locked<br>Score 60% on level '+i+'</div>'))+'</div></button>';
+  });
+  h+='</div><div class="note">How it works: each level opens with a Film Room lesson, then the questions. Miss one and it comes back a few questions later until you get it right. Stars count first tries only. 100 points per correct answer, plus streak bonuses. A hint costs half the points for that question. Score 60% to unlock the next level. 90% earns 3 stars. Clear level 4 to unlock Game 7: all 80 questions, no hints, and one miss sends you back to zero. Missed questions come back at the end so you can run them again.</div>';
+  app.innerHTML=h;
+  app.querySelectorAll(".lvl").forEach(function(b){b.onclick=function(){film(+b.dataset.lv)}});
+}
+
+function film(i){
+  G=null;
+  var h='<div class="bar"><button class="link" id="quit">&larr; Levels</button><span class="tag">Level '+(i+1)+' &middot; '+LV[i].n+'</span></div>'+
+   '<div class="film"><h2 style="font-size:32px;text-transform:uppercase">Film room</h2><p style="color:var(--mute);margin:4px 0 0">Study the tape before tip-off. Read each one out loud. Everything in this level comes from these.</p><ol>';
+  FILM[i].forEach(function(f){h+='<li>'+f+'</li>'});
+  h+='</ol><div class="acts" style="justify-content:flex-start"><button class="btn" id="go">I studied it. Start level '+(i+1)+'</button></div></div>';
+  app.innerHTML=h;window.scrollTo(0,0);
+  document.getElementById("quit").onclick=home;
+  var g=document.getElementById("go");g.onclick=function(){start(i)};g.focus();
+}
+function start(i,items,practice){
+  var src=items||shuffle(i===4?Q:Q.filter(function(q){return q.l===i})).map(prep);
+  G={i:i,n:src.length,sudden:i===4&&!practice,dead:false,items:src,k:0,score:0,ok:0,streak:0,hint:false,sel:-1,answered:false,missed:[],practice:!!practice,pts:0};
+  play();
+}
+function play(){
+  var q=G.items[G.k],t=G.items.length,L=["A","B","C","D"];
+  var h='<div class="bar"><button class="link" id="quit">&larr; Levels</button><span class="tag">Level '+(G.i+1)+' &middot; '+LV[G.i].n+(G.practice?" &middot; Practice":"")+'</span></div>'+
+   '<div class="prog" role="progressbar" aria-valuemin="0" aria-valuemax="'+t+'" aria-valuenow="'+G.k+'"><i style="width:'+Math.round(G.k/t*100)+'%"></i></div>'+
+   '<div class="qcard"><div class="qn"><span>'+(q.retry?'Comeback question':'Question '+(G.k+1)+' of '+t)+'</span><span>Score '+G.score+' &middot; Streak '+G.streak+'</span></div><h2 class="q">'+q.q+'</h2><div class="opts">';
+  q.opts.forEach(function(o,j){
+    var c="opt";
+    if(G.answered){if(o===q.a)c+=" right";else if(j===G.sel)c+=" wrong";else c+=" dim"}
+    h+='<button class="'+c+'" data-j="'+j+'"'+(G.answered?' disabled':'')+'><span class="k">'+L[j]+'</span><span>'+o+'</span></button>';
+  });
+  h+='</div>';
+  if(!G.answered){
+    h+='<div class="hintrow">'+(G.hint||G.sudden?'':'<button class="btn ghost" id="hint">Use hint (half points)</button>')+'<span style="color:var(--mute);font-size:13px">Tip: press 1 to 4 on a keyboard</span></div>';
+    if(G.hint&&!G.sudden)h+='<div class="hint">Hint: '+q.h+'</div>';
+  }else{
+    var good=q.opts[G.sel]===q.a,last=G.k===t-1;
+    if(G.dead){h+='<div class="fb bad"><h3>Back to zero</h3><p>You made it to '+G.k+' in a row. Correct answer: <b>'+q.a+'</b>. '+q.e+'</p><p style="color:var(--orange-soft)">Lock this one in. The next run is reshuffled. Best run: '+P.best7+'/'+t+'.</p><button class="btn" id="next">Start over from question 1</button></div></div>';app.innerHTML=h;wire();return}
+    var praise=["Swish.","Bucket.","And one!","Nothing but net.","Money."],miss=["Rim out.","Off the backboard.","Airball. Shake it off."];
+    h+='<div class="fb '+(good?'good':'bad')+'"><h3>'+(good?praise[G.k%praise.length]+' +'+G.pts:miss[G.k%miss.length])+'</h3><p>'+(good?'Why: ':'Correct answer: <b>'+q.a+'</b>. ')+q.e+'</p>'+(good?'':'<p style="color:var(--orange-soft)">Read that once out loud. This question comes back in a few plays.</p>')+'<button class="btn" id="next">'+(last?'See results':'Next question')+'</button></div>';
+  }
+  h+='</div>';
+  app.innerHTML=h;wire();
+}
+function wire(){
+  document.getElementById("quit").onclick=home;
+  app.querySelectorAll(".opt").forEach(function(b){b.onclick=function(){pick(+b.dataset.j)}});
+  var hb=document.getElementById("hint");if(hb)hb.onclick=function(){G.hint=true;play()};
+  var nb=document.getElementById("next");if(nb){nb.onclick=next;nb.focus()}
+}
+function pick(j){
+  if(G.answered)return;var q=G.items[G.k];
+  G.sel=j;G.answered=true;
+  if(q.opts[j]===q.a){
+    if(!q.retry)G.ok++;G.streak++;G.pts=(q.retry?25:(G.hint?50:100))+Math.min((G.streak-1)*10,50);G.score+=G.pts;
+  }else if(G.sudden){
+    G.dead=true;G.pts=0;if(G.k>(P.best7||0)){P.best7=G.k;save()}
+  }else{
+    G.streak=0;G.pts=0;if(!q.retry)G.missed.push(q);
+    G.items.splice(Math.min(G.k+3,G.items.length),0,{q:q.q,a:q.a,opts:shuffle(q.opts),h:q.h,e:q.e,retry:true});
+  }
+  play();
+}
+function next(){
+  if(G.dead){start(4);window.scrollTo(0,0);return}
+  G.k++;G.hint=false;G.sel=-1;G.answered=false;
+  if(G.k>=G.items.length)results();else{play();window.scrollTo(0,0)}
+}
+function results(){
+  var t=G.n,pct=Math.round(G.ok/t*100),st=starsFor(pct),pass=pct>=60;
+  if(G.sudden){P.best7=G.n;}
+  if(!G.practice){
+    var o=P.lv[G.i];
+    if(!o||pct>o.pct||(pct===o.pct&&G.score>o.score)){P.lv[G.i]={pct:pct,stars:st,score:G.score}}
+    else{P.lv[G.i]={pct:Math.max(o.pct,pct),stars:Math.max(o.stars,st),score:Math.max(o.score,G.score)}}
+    save();
+  }
+  var head=G.sudden?"Game 7 champion":G.practice?"Practice done":(pass?(st===3?"Perfect half":"Level cleared"):"Run it back");
+  var h='<div class="res"><div class="tag">Level '+(G.i+1)+' &middot; '+LV[G.i].n+'</div><h2>'+head+'</h2>'+(G.practice?'':starHtml(st))+
+   '<div class="big"><div class="stat"><b>'+G.ok+'/'+t+'</b><small>Correct</small></div><div class="stat"><b>'+pct+'%</b><small>Accuracy</small></div><div class="stat"><b>'+G.score+'</b><small>Points</small></div></div>';
+  if(!G.practice)h+='<p style="color:var(--mute)">'+(pass?(G.sudden?'Every question right in one run. You own this unit.':G.i<3?'Level '+(G.i+2)+' is unlocked.':'Game 7 is unlocked. Every question, no misses allowed.'):'You need 60% to unlock the next level. Read the answers below, then go again.')+'</p>';
+  h+='</div>';
+  if(G.missed.length){
+    h+='<div class="miss"><h3>Review these ('+G.missed.length+')</h3>';
+    G.missed.forEach(function(q){h+='<div>'+q.q+'<br><b>'+q.a+'</b><br><span style="color:var(--mute)">'+q.e+'</span></div>'});
+    h+='</div>';
+  }
+  h+='<div class="acts">';
+  if(G.missed.length)h+='<button class="btn" id="again">Replay missed ('+G.missed.length+')</button>';
+  h+='<button class="btn ghost" id="retry">Replay level</button>';
+  if(!G.practice&&pass&&G.i<4)h+='<button class="btn" id="nxt">Next level</button>';
+  h+='<button class="btn ghost" id="lv">All levels</button></div>';
+  app.innerHTML=h;window.scrollTo(0,0);
+  var i=G.i,m=G.missed.slice();
+  var a=document.getElementById("again");if(a)a.onclick=function(){start(i,shuffle(m).map(function(q){return{q:q.q,a:q.a,opts:shuffle(q.opts),h:q.h,e:q.e}}),true)};
+  document.getElementById("retry").onclick=function(){start(i)};
+  var n=document.getElementById("nxt");if(n)n.onclick=function(){film(i+1)};
+  document.getElementById("lv").onclick=home;
+}
+document.addEventListener("keydown",function(e){
+  if(!G||G.answered||e.ctrlKey||e.metaKey||e.altKey)return;
+  var j="1234".indexOf(e.key);if(j>-1&&j<G.items[G.k].opts.length&&document.querySelector(".opt"))pick(j);
+});
+home();
+</script>

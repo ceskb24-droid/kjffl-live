@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Populations Showdown</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="claude:search" content="A five-level multiple-choice study game on ecology and populations for a 10th grade environmental science quiz: food webs, trophic levels, the 10% rule, trophic cascades, generalists and specialists, J and S growth curves, carrying capacity, K and r species and survivorship curves. Each level opens with a short lesson, missed questions come back, and the final level resets to zero on any miss. Basketball scoreboard styling in navy and orange.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Layout: one centered column, scoreboard header, big tap targets for phone play. */
+:root{
+  --navy:#0E1A38; --panel:#172652; --panel2:#1F3270; --line:#2E4488;
+  --orange:#F77F00; --orange-soft:#FFB45E; --ink:#F4F6FB; --mute:#A9B6D9;
+  --good:#3DDC97; --bad:#FF6B7A;
+  --display:"Barlow Condensed","Arial Narrow",Impact,sans-serif;
+  --body:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  color-scheme:dark;
+}
+html,body{background:var(--navy)}
+body{color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.45;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 40px}
+*{box-sizing:border-box}
+#app{max-width:680px;margin:0 auto}
+h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance;letter-spacing:.01em}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+.top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.brand h1{font-size:44px;line-height:.95;font-weight:800;text-transform:uppercase}
+.brand h1 span{color:var(--orange)}
+.brand p{margin:6px 0 0;color:var(--mute);font-size:14px}
+.board{display:flex;gap:8px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 12px;min-width:76px;text-align:center}
+.stat b{display:block;font-family:var(--display);font-size:26px;line-height:1;font-variant-numeric:tabular-nums;color:var(--orange-soft)}
+.stat small{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.levels{display:grid;gap:12px}
+.lvl{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;text-align:left;width:100%;
+  background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;min-height:88px}
+.lvl:hover:not(:disabled){background:var(--panel2)}
+.lvl:disabled{opacity:.5;cursor:not-allowed}
+.num{font-family:var(--display);font-weight:800;font-size:44px;line-height:1;color:var(--orange);width:44px;text-align:center}
+.lvl h2{font-size:26px;font-weight:700;text-transform:uppercase}
+.lvl p{margin:2px 0 0;color:var(--mute);font-size:14px}
+.meta{text-align:right;font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
+.stars{font-size:22px;letter-spacing:2px;color:var(--orange);line-height:1}
+.stars .off{color:var(--line)}
+.note{margin-top:18px;padding:14px 16px;border:1px dashed var(--line);border-radius:10px;color:var(--mute);font-size:14px}
+.champ{background:var(--orange);color:#1A1204;border-radius:10px;padding:16px;margin-bottom:14px}
+.champ h2{font-size:30px;text-transform:uppercase;font-weight:800}
+.champ p{margin:4px 0 0;font-weight:500}
+/* play */
+.bar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.link{background:none;border:0;color:var(--mute);padding:8px 0;font-size:14px;text-decoration:underline;text-underline-offset:3px}
+.tag{font-family:var(--display);font-weight:700;font-size:18px;text-transform:uppercase;color:var(--orange-soft);letter-spacing:.04em}
+.prog{height:8px;background:var(--panel);border-radius:99px;overflow:hidden;margin-bottom:16px}
+.prog i{display:block;height:100%;background:var(--orange);transition:width .25s}
+.qcard{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px}
+.qn{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);display:flex;justify-content:space-between;gap:8px}
+.q{font-family:var(--display);font-weight:700;font-size:28px;line-height:1.1;margin:8px 0 16px}
+.opts{display:grid;gap:10px}
+.opt{display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:center;text-align:left;width:100%;
+  background:var(--navy);border:2px solid var(--line);border-radius:10px;padding:12px;min-height:56px}
+.opt .k{font-family:var(--display);font-weight:800;font-size:20px;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--panel2);color:var(--orange-soft)}
+.opt:hover:not(:disabled){border-color:var(--orange)}
+.opt:disabled{cursor:default}
+.opt.right{border-color:var(--good);background:rgba(61,220,151,.14)}
+.opt.right .k{background:var(--good);color:#06281A}
+.opt.wrong{border-color:var(--bad);background:rgba(255,107,122,.14)}
+.opt.wrong .k{background:var(--bad);color:#2B0610}
+.opt.dim{opacity:.55}
+.hintrow{margin-top:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.btn{background:var(--orange);color:#1A1204;border:0;border-radius:8px;padding:12px 18px;font-weight:600;min-height:48px}
+.btn:hover{background:var(--orange-soft)}
+.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.btn.ghost:hover{border-color:var(--orange);background:transparent}
+.hint{margin-top:10px;padding:10px 12px;border-left:4px solid var(--orange);background:var(--navy);border-radius:0 8px 8px 0;color:var(--orange-soft);font-size:15px}
+.fb{margin-top:14px;padding:14px;border-radius:10px;border:1px solid var(--line);background:var(--navy)}
+.fb h3{font-size:24px;text-transform:uppercase;font-weight:800}
+.fb.good h3{color:var(--good)} .fb.bad h3{color:var(--bad)}
+.fb p{margin:6px 0 12px;color:var(--ink)}
+/* results */
+.res{text-align:center;padding:10px 0}
+.res .stars{font-size:46px;margin:6px 0}
+.res h2{font-size:42px;text-transform:uppercase;font-weight:800}
+.big{display:flex;justify-content:center;gap:10px;margin:14px 0;flex-wrap:wrap}
+.miss{margin-top:16px;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:6px 14px}
+.miss h3{font-size:22px;text-transform:uppercase;margin:10px 0 4px;color:var(--orange-soft)}
+.miss div{padding:10px 0;border-top:1px solid var(--line);font-size:15px}
+.miss div:first-of-type{border-top:0}
+.miss b{color:var(--good)}
+.film{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px}
+.film ol{margin:12px 0 0;padding-left:22px;display:grid;gap:10px}
+.film li{font-size:16px}
+.film b{color:var(--orange-soft)}
+.acts{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:18px}
+@media (max-width:420px){.brand h1{font-size:36px}.q{font-size:24px}.lvl{grid-template-columns:auto 1fr}.meta{grid-column:1/-1;text-align:left}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+<div id="app"></div>
+<script>
+var KEY="populations-showdown-v1";
+var LV=[
+ {n:"Tip-Off",s:"Food chains, food webs and trophic levels"},
+ {n:"First Half",s:"The 10% rule and trophic cascades"},
+ {n:"Second Half",s:"Generalists, specialists and population growth"},
+ {n:"Overtime",s:"K vs r species and survivorship curves"},
+ {n:"Game 7",s:"Every question plus 30 harder ones. One miss sends you back to zero"}
+];
+var FILM=[
+ ["<b>Producers</b> (plants, algae) make their own food from sunlight. <b>Consumers</b> eat other living things. <b>Decomposers</b> (fungi, bacteria) break down dead stuff and recycle nutrients.",
+  "Trophic levels: <b>1 producers</b>, <b>2 primary consumers</b> (herbivores), <b>3 secondary consumers</b>, <b>4 tertiary consumers</b> (top predators). Omnivores eat plants and animals, so they can sit on more than one level.",
+  "Arrows in a food chain point the way <b>energy flows</b>: grass &rarr; rabbit means the rabbit eats the grass.",
+  "A <b>food chain</b> is one path. A <b>food web</b> is many connected chains, and it is <b>more realistic</b> because most animals eat, and are eaten by, more than one thing. Like a playbook: one play vs the whole offense."],
+ ["<b>10% rule:</b> only about 10% of the energy at one level passes to the next. 10,000 &rarr; 1,000 &rarr; 100 &rarr; 10.",
+  "The other <b>90%</b> is used for life (moving, growing, <b>cellular respiration</b>), <b>lost as heat</b>, or never eaten or digested (bones, fur, waste).",
+  "That is why an <b>energy pyramid</b> gets narrow at the top and food chains rarely go past 4 or 5 levels. Top predators are always fewest.",
+  "<b>Trophic cascade:</b> removing (or adding) one species ripples down the levels. Yellowstone: wolves came back in 1995, elk went down, willows and aspen grew back, beavers returned.",
+  "Sea otters eat urchins, urchins eat kelp. Remove the otters and urchins explode and wipe out the kelp forest."],
+ ["<b>Generalist:</b> eats many foods, lives in many places (raccoon, coyote, cockroach). Like LeBron, can play any position. <b>Less at risk</b> when the environment changes.",
+  "<b>Specialist:</b> narrow diet or habitat (koala and eucalyptus, giant panda and bamboo). Like a pure 3-point specialist. <b>More at risk</b> when the environment changes.",
+  "<b>Exponential growth = J-curve:</b> unlimited resources, the population keeps speeding up.",
+  "<b>Logistic growth = S-curve:</b> grows fast, then slows and levels off at the <b>carrying capacity (K)</b>, the largest population the environment can support long term. Think of a 15-man NBA roster limit.",
+  "<b>Limiting factors</b> keep a population at K: food, water, space, shelter, predators, disease, competition. Density-dependent ones get stronger as crowding grows (disease, competition). Density-independent ones hit no matter what (floods, fires, freezes)."],
+ ["<b>K-selected:</b> few offspring, lots of parental care, long lifespan, matures late. Population <b>stays near K</b> (S-curve). Elephants, humans, whales.",
+  "<b>r-selected:</b> tons of offspring, little or no care, short lifespan. Population <b>overshoots and diebacks</b> (booms past K, then crashes). Insects, mice, fish, weeds.",
+  "<b>Overshoot</b> = the population goes above K. <b>Dieback</b> = it crashes after using up resources. Like Freddy's power running out: burn through it too fast and the lights go out.",
+  "<b>Type I survivorship:</b> most live to old age, die late (humans, elephants). <b>Type II:</b> steady death rate at every age (birds, squirrels, lizards). <b>Type III:</b> most die young, few survive (sea turtles, fish, insects, plants).",
+  "Match them: K-selected usually Type I. r-selected usually Type III. For a new species, check offspring number and parental care, then decide."],
+ ["<b>Game 7 rules:</b> all 80 questions in random order, no hints. One wrong answer and the count goes back to zero. Everything from levels 1 to 4 is in here, plus these new facts.",
+  "<b>Population</b> = one species in one area. <b>Community</b> = all the populations in an area. <b>Ecosystem</b> = community plus nonliving parts (water, soil, sunlight).",
+  "<b>Autotroph</b> = producer. <b>Heterotroph</b> = consumer. <b>Keystone species</b> = one whose loss causes a big trophic cascade (sea otters, wolves). <b>Apex predator</b> = top of the chain.",
+  "<b>Biomass pyramid</b> shrinks going up like the energy pyramid. <b>Biomagnification:</b> toxins like DDT get more concentrated at each higher level, so top predators (eagles) are hit hardest.",
+  "Growth basics: <b>births and immigration</b> add, <b>deaths and emigration</b> subtract. <b>Invasive species</b> often grow exponentially because they have no natural predators."]
+];
+/* correct answer is always listed first, then options are shuffled at play time */
+var Q=[
+{l:0,q:"Which organisms make their own food using energy from the sun?",o:["Producers","Primary consumers","Decomposers","Tertiary consumers"],h:"Plants and algae.",e:"Producers (autotrophs) use photosynthesis to make food. They are trophic level 1."},
+{l:0,q:"A rabbit eats only grass. What is the rabbit?",o:["Primary consumer","Producer","Secondary consumer","Decomposer"],h:"It eats the producer directly.",e:"Herbivores that eat producers are primary consumers, trophic level 2."},
+{l:0,q:"A snake eats a mouse that ate seeds. The snake is a...",o:["Secondary consumer","Primary consumer","Producer","Decomposer"],h:"Count: seeds, mouse, snake.",e:"Seeds (1), mouse (2, primary), snake (3, secondary consumer)."},
+{l:0,q:"In a food chain, which way do the arrows point?",o:["The direction energy flows, from food to eater","From the eater to the food","From the top predator down","They point at decomposers only"],h:"Grass to rabbit.",e:"Arrows show energy flow: grass &rarr; rabbit means energy moves from the grass into the rabbit."},
+{l:0,q:"What do decomposers like fungi and bacteria do?",o:["Break down dead things and recycle nutrients","Make food from sunlight","Hunt top predators","Only eat plants"],h:"The cleanup crew.",e:"Decomposers break down dead matter and return nutrients to the soil for producers."},
+{l:0,q:"Why is a food web more realistic than a food chain?",o:["Most organisms eat, and are eaten by, more than one species","Food webs have fewer animals","Food chains show too much energy","Food webs leave out producers"],h:"Real animals have more than one food.",e:"A chain is one path. A web connects many chains, showing all the feeding relationships."},
+{l:0,q:"What trophic level is a producer on?",o:["Level 1","Level 2","Level 3","Level 4"],h:"It is the base.",e:"Producers are always trophic level 1."},
+{l:0,q:"A bear eats berries and fish. The bear is a(n)...",o:["Omnivore","Herbivore","Producer","Decomposer"],h:"Plants and animals.",e:"Omnivores eat both plants and animals, so they can sit on more than one trophic level."},
+{l:0,q:"In grass &rarr; grasshopper &rarr; frog &rarr; hawk, which is the tertiary consumer?",o:["Hawk","Frog","Grasshopper","Grass"],h:"Fourth link.",e:"Grass (producer), grasshopper (primary), frog (secondary), hawk (tertiary)."},
+{l:0,q:"An herbivore is a consumer that eats...",o:["Only plants","Only meat","Dead things","Plants and animals"],h:"Herb means plant.",e:"Herbivores eat plants. Carnivores eat meat. Omnivores eat both."},
+{l:0,q:"If the frogs vanished from a food web, what happens to the grasshoppers that frogs eat?",o:["They would likely increase","They would likely decrease","Nothing changes","They become producers"],h:"Their predator is gone.",e:"Fewer predators usually means the prey population grows."},
+{l:0,q:"Where does almost all energy in a food web start?",o:["The sun","Decomposers","Top predators","The soil"],h:"Producers need it.",e:"Sunlight powers producers, which power everything else."},
+
+{l:1,q:"About how much energy passes from one trophic level to the next?",o:["10%","50%","90%","100%"],h:"It is in the name of the rule.",e:"The 10% rule: only about 10% moves up a level."},
+{l:1,q:"Producers capture 10,000 kcal. How much reaches the primary consumers?",o:["1,000 kcal","100 kcal","5,000 kcal","10 kcal"],h:"Move the decimal one place.",e:"10% of 10,000 is 1,000."},
+{l:1,q:"Producers have 10,000 kcal. How much reaches the secondary consumers?",o:["100 kcal","1,000 kcal","10 kcal","9,000 kcal"],h:"Two jumps.",e:"10,000 &rarr; 1,000 &rarr; 100."},
+{l:1,q:"Producers have 20,000 kcal. How much reaches the tertiary consumers?",o:["20 kcal","200 kcal","2,000 kcal","2 kcal"],h:"Three jumps of 10%.",e:"20,000 &rarr; 2,000 &rarr; 200 &rarr; 20."},
+{l:1,q:"Where does most of the other 90% of the energy go?",o:["Used for life processes and lost as heat","It is stored in the sun","It goes back to the producers","It doubles at the next level"],h:"Moving, breathing, staying warm.",e:"Most energy is used for cellular respiration, movement and growth, and leaves as heat. Some is in parts never eaten or digested."},
+{l:1,q:"Why are there fewer top predators than herbivores?",o:["Less energy is available at the top","Top predators eat less","Herbivores are faster","Producers avoid predators"],h:"Think pyramid.",e:"Each level up has only about 10% of the energy, so it can support fewer animals."},
+{l:1,q:"Why do food chains rarely have more than 4 or 5 levels?",o:["Too little energy is left at the top","Animals get too big","Decomposers stop them","Producers run out of sunlight"],h:"10% of 10% of 10%...",e:"After 4 or 5 levels there is almost no energy left to support another level."},
+{l:1,q:"What is a trophic cascade?",o:["A change in one species that ripples through other trophic levels","A waterfall in a food web","Energy going up 100%","Decomposers taking over"],h:"Domino effect.",e:"Removing or adding one species (often a top predator) causes changes all the way down the food web."},
+{l:1,q:"When wolves returned to Yellowstone, elk numbers dropped. What happened to willow and aspen trees?",o:["They grew back","They died off","Nothing changed","They became consumers"],h:"Fewer elk eating them.",e:"Fewer elk browsing let willows and aspen recover, which brought back beavers and songbirds."},
+{l:1,q:"Sea otters eat sea urchins, and urchins eat kelp. If otters disappear...",o:["Urchins increase and kelp forests shrink","Kelp grows faster","Urchins disappear","Nothing changes"],h:"Follow the chain down.",e:"No otters means more urchins, and urchins wipe out the kelp. A classic trophic cascade."},
+{l:1,q:"An energy pyramid is widest at the...",o:["Producers at the bottom","Top predators","Middle","Decomposers at the top"],h:"Most energy is here.",e:"Producers have the most energy, so they form the wide base."},
+{l:1,q:"Which process in every organism uses energy and releases heat?",o:["Cellular respiration","Photosynthesis","Decomposition only","Migration"],h:"Biology class word.",e:"Cellular respiration releases energy from food for life, and a lot of it leaves as heat."},
+{l:1,q:"If hawks are removed and their prey (mice) boom, what may happen to the grain the mice eat?",o:["It decreases","It increases","It becomes a consumer","It stays the same for sure"],h:"More mice eating.",e:"More mice eat more grain, so grain decreases. That is a trophic cascade."},
+
+{l:2,q:"A raccoon eats almost anything and lives in cities and forests. It is a...",o:["Generalist","Specialist","Producer","K-selected plant"],h:"Plays any position.",e:"Generalists have broad diets and habitats."},
+{l:2,q:"A koala eats only eucalyptus leaves. It is a...",o:["Specialist","Generalist","Decomposer","Omnivore"],h:"One food.",e:"Specialists depend on a narrow diet or habitat."},
+{l:2,q:"Which is more at risk when the environment changes?",o:["Specialist","Generalist","Both the same","Neither"],h:"Lose the one food, lose everything.",e:"Specialists can't switch foods or habitats, so changes hit them harder."},
+{l:2,q:"A J-shaped growth curve shows...",o:["Exponential growth","Logistic growth","A population at carrying capacity","A dieback only"],h:"J goes straight up.",e:"Exponential growth speeds up with unlimited resources: a J-curve."},
+{l:2,q:"An S-shaped growth curve shows...",o:["Logistic growth","Exponential growth","Extinction","Only predators"],h:"It levels off.",e:"Logistic growth slows and levels off at carrying capacity: an S-curve."},
+{l:2,q:"What is carrying capacity (K)?",o:["The largest population an environment can support long term","The number of babies born each year","The fastest a population can grow","The number of predators"],h:"Roster limit.",e:"K is the maximum population size the environment can keep supplying."},
+{l:2,q:"On an S-curve, where is carrying capacity?",o:["Where the curve levels off","At the very start","At the steepest part","Below the x-axis"],h:"The flat top.",e:"The line flattens at K."},
+{l:2,q:"Which of these is a limiting factor?",o:["Food supply","Sunglasses","Population name","Graph color"],h:"Something a population needs.",e:"Food, water, space, shelter, predators and disease all limit growth."},
+{l:2,q:"Disease that spreads faster in crowded populations is a...",o:["Density-dependent limiting factor","Density-independent limiting factor","Producer","Carrying capacity"],h:"Depends on crowding.",e:"Density-dependent factors get stronger as the population gets denser."},
+{l:2,q:"A forest fire that kills animals no matter how many there are is...",o:["Density-independent","Density-dependent","Exponential growth","A specialist"],h:"Crowding doesn't matter.",e:"Natural disasters and weather are density-independent limiting factors."},
+{l:2,q:"When does exponential growth usually happen?",o:["When resources are unlimited","When food runs out","At carrying capacity","Only in winter"],h:"No limits.",e:"With plenty of resources and few limits, populations grow exponentially."},
+{l:2,q:"Why does a logistic curve level off?",o:["Limiting factors slow growth as the population nears K","Animals stop reproducing forever","The graph runs out of room","Producers turn into consumers"],h:"Resources get tight.",e:"As resources get scarce, births drop and deaths rise until growth stops at K."},
+{l:2,q:"A giant panda eats almost only bamboo. If bamboo dies off, the panda...",o:["Is in serious trouble because it is a specialist","Easily switches foods","Becomes a producer","Grows exponentially"],h:"One food source.",e:"Specialists like pandas are very vulnerable to losing their one food."},
+
+{l:3,q:"Elephants have one calf at a time, care for it for years and live long. They are...",o:["K-selected","r-selected","Decomposers","Generalists"],h:"Few babies, lots of care.",e:"K-selected species have few offspring, lots of parental care and long lives."},
+{l:3,q:"A fish lays 10,000 eggs and swims away. It is...",o:["r-selected","K-selected","A producer","A Type I species"],h:"Tons of babies, no care.",e:"r-selected species have many offspring and little or no parental care."},
+{l:3,q:"Which population usually stays near carrying capacity?",o:["K-selected","r-selected","Both crash every year","Neither"],h:"Steady, S-curve.",e:"K-selected populations grow logistically and hover near K."},
+{l:3,q:"Which population often shows overshoot and dieback?",o:["r-selected","K-selected","Humans only","Producers only"],h:"Boom and bust.",e:"r-selected populations boom past K, then crash."},
+{l:3,q:"What does overshoot mean?",o:["The population goes above carrying capacity","The population hits exactly K","Hunters miss their targets","Energy passes 100%"],h:"Over the line.",e:"Overshoot is when a population temporarily goes past K."},
+{l:3,q:"What is a dieback?",o:["A sharp population crash after overshoot","Slow steady growth","A new species arriving","Energy flowing back to plants"],h:"After the boom.",e:"Dieback is the crash that follows when the population has used up its resources."},
+{l:3,q:"A Type I survivorship curve shows...",o:["Most survive to old age, then die","Most die young","A steady death rate at all ages","No deaths at all"],h:"Humans.",e:"Type I: high survival until old age. Humans, elephants."},
+{l:3,q:"A Type II survivorship curve shows...",o:["A steady death rate at every age","Most die young","Most live to old age","Only babies die"],h:"Straight diagonal line.",e:"Type II: equal chance of dying at any age. Birds, squirrels, lizards."},
+{l:3,q:"A Type III survivorship curve shows...",o:["Most die very young, few survive","Most live to old age","A steady death rate","Everyone dies at the same age"],h:"Sea turtle hatchlings.",e:"Type III: huge early death. Fish, insects, sea turtles, plants."},
+{l:3,q:"Sea turtles lay hundreds of eggs, but very few hatchlings reach adulthood. Which curve?",o:["Type III","Type I","Type II","Type IV"],h:"Most die early.",e:"High early death is Type III."},
+{l:3,q:"K-selected species usually match which survivorship curve?",o:["Type I","Type III","Type II only","None"],h:"Lots of care keeps babies alive.",e:"Parental care keeps young alive, so K-selected species usually show Type I."},
+{l:4,q:"All the members of ONE species living in one area are called a...",o:["Population","Community","Ecosystem","Biome"],h:"",e:"A population is one species in one place."},
+{l:4,q:"All the different populations living together in an area make a...",o:["Community","Population","Trophic level","Species"],h:"",e:"A community is all the populations in an area."},
+{l:4,q:"A community plus its nonliving parts (water, soil, sunlight) is a(n)...",o:["Ecosystem","Population","Food chain","Niche"],h:"",e:"Ecosystem = living community + nonliving (abiotic) factors."},
+{l:4,q:"Another name for a producer is...",o:["Autotroph","Heterotroph","Carnivore","Detritivore"],h:"",e:"Auto = self. Autotrophs make their own food."},
+{l:4,q:"Another name for a consumer is...",o:["Heterotroph","Autotroph","Producer","Abiotic factor"],h:"",e:"Hetero = other. Heterotrophs eat other organisms."},
+{l:4,q:"A species whose removal causes a huge trophic cascade is called a...",o:["Keystone species","Invasive species","Generalist","Producer"],h:"",e:"Keystone species (like sea otters and wolves) hold the ecosystem together, like the keystone of an arch."},
+{l:4,q:"The predator at the very top of a food chain, with no natural predators, is the...",o:["Apex predator","Primary consumer","Producer","Decomposer"],h:"",e:"Apex predators sit at the top, like wolves, orcas and eagles."},
+{l:4,q:"Primary consumers have 5,000 kcal. How much did the producers have?",o:["50,000 kcal","500 kcal","5,000 kcal","500,000 kcal"],h:"",e:"Primary consumers get 10% of producers, so producers had 10 times more: 50,000."},
+{l:4,q:"Tertiary consumers get 3 kcal. How much did the producers capture?",o:["3,000 kcal","300 kcal","30 kcal","30,000 kcal"],h:"",e:"Work backward: 3 &times; 10 &times; 10 &times; 10 = 3,000."},
+{l:4,q:"Toxins like DDT become more concentrated at higher trophic levels. This is called...",o:["Biomagnification","Photosynthesis","Logistic growth","Dieback"],h:"",e:"Biomagnification: each level eats many of the level below, so poison builds up. Eagles were hurt badly by DDT."},
+{l:4,q:"Which organism would carry the MOST DDT: plankton, small fish, big fish, or eagle?",o:["Eagle","Plankton","Small fish","Big fish"],h:"",e:"The top predator collects the most because of biomagnification."},
+{l:4,q:"Which two things ADD individuals to a population?",o:["Births and immigration","Deaths and emigration","Births and emigration","Deaths and immigration"],h:"",e:"Births and immigration (moving in) add. Deaths and emigration (moving out) subtract."},
+{l:4,q:"Emigration means...",o:["Individuals moving out of a population","Individuals moving in","Babies being born","Predators arriving"],h:"",e:"Emigration = exit. Immigration = in."},
+{l:4,q:"Why do invasive species often grow exponentially in a new place?",o:["No natural predators or limiting factors there yet","They are always producers","They photosynthesize twice","They are K-selected"],h:"",e:"With no predators or competitors adapted to them, nothing holds them back at first."},
+{l:4,q:"A population of deer grows past K, eats all the plants, then crashes. Which graph does this match?",o:["Overshoot and dieback","Stable S-curve at K","Type I survivorship","Straight-line growth"],h:"",e:"Going past K, then crashing, is overshoot and dieback."},
+{l:4,q:"If K for a pond is 400 frogs and there are 650 frogs, what is most likely next?",o:["The population decreases","The population keeps growing fast","Nothing changes","K becomes 650 forever"],h:"",e:"Above K, resources run short and the population drops back."},
+{l:4,q:"Which change would most likely RAISE carrying capacity for rabbits?",o:["More food and shelter","More foxes","A drought","A new disease"],h:"",e:"More resources let the environment support more individuals."},
+{l:4,q:"Which is a density-INDEPENDENT factor?",o:["A hurricane","Competition for food","Disease","Predation"],h:"",e:"Weather and disasters hit regardless of population size."},
+{l:4,q:"Competition for nesting spots gets worse as a bird population grows. This is...",o:["Density-dependent","Density-independent","Exponential","A producer effect"],h:"",e:"It depends on crowding, so it is density-dependent."},
+{l:4,q:"Humans have few children, lots of care and long lives. Humans are...",o:["K-selected, Type I","r-selected, Type III","K-selected, Type III","r-selected, Type II"],h:"",e:"Humans are the classic K-selected, Type I example."},
+{l:4,q:"Dandelions make thousands of seeds that blow away with no care. They are...",o:["r-selected","K-selected","Apex predators","Specialists"],h:"",e:"Many offspring, no care: r-selected. Their seeds mostly die, Type III."},
+{l:4,q:"Robins die at about the same rate at every age. Which survivorship curve?",o:["Type II","Type I","Type III","None"],h:"",e:"Steady death rate at all ages is Type II."},
+{l:4,q:"On a survivorship graph, Type I starts flat and drops at the end. This means deaths happen mostly...",o:["Late in life","Early in life","Evenly","Never"],h:"",e:"Flat then a drop = most survive until old age."},
+{l:4,q:"Type III curves drop steeply at the start. This means...",o:["Huge numbers die young","Most live to old age","Deaths are even","The species is extinct"],h:"",e:"A steep early drop means heavy death among the young."},
+{l:4,q:"Which species type is better at bouncing back quickly after a disaster?",o:["r-selected","K-selected","Specialists","Apex predators"],h:"",e:"r-selected species reproduce fast, so they recover numbers quickly."},
+{l:4,q:"Which species type is more at risk of extinction if adults are hunted?",o:["K-selected","r-selected","Generalists","Decomposers"],h:"",e:"K-selected species reproduce slowly, so losing adults is hard to replace. Think elephants and whales."},
+{l:4,q:"In a biomass pyramid, the bottom level has...",o:["The most living mass","The least living mass","Only decomposers","Only apex predators"],h:"",e:"Producers have the most biomass, just like they have the most energy."},
+{l:4,q:"Which best explains WHY specialists are at more risk from climate change?",o:["They can't switch to new foods or habitats","They have too many offspring","They are always producers","They live everywhere"],h:"",e:"Specialists depend on narrow conditions, so change can remove what they need."},
+{l:4,q:"If all decomposers disappeared, what would happen first?",o:["Dead matter would pile up and nutrients would stop recycling","Producers would grow faster","Energy would rise to 100%","Top predators would increase"],h:"",e:"Without decomposers, nutrients stay locked in dead matter and producers eventually run short."},
+{l:4,q:"Wolves are removed. Elk boom past K and overeat the plants. Which TWO ideas does this combine?",o:["Trophic cascade and overshoot","Biomagnification and Type I","Logistic growth and photosynthesis","Specialist and decomposer"],h:"",e:"Losing the predator is a trophic cascade, and elk going past K is overshoot, usually followed by dieback."},
+{l:3,q:"A newly found beetle lays 2,000 eggs, gives no care and lives 3 months. Predict its type.",o:["r-selected with a Type III curve","K-selected with a Type I curve","K-selected with a Type III curve","Specialist producer"],h:"Many babies, no care, short life.",e:"Many offspring, no care and short life mean r-selected, Type III."}
+];
+
+
+var P=load(), G=null, app=document.getElementById("app");
+function load(){try{var r=localStorage.getItem(KEY);if(r){var p=JSON.parse(r);if(p&&p.lv&&p.lv.length>=4){while(p.lv.length<5)p.lv.push(null);p.best7=p.best7||0;return p}}}catch(e){}return{lv:[null,null,null,null,null],best7:0}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(P))}catch(e){}}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
+function unlocked(i){return i===0||!!(P.lv[i-1]&&P.lv[i-1].pct>=60)}
+function totalScore(){return P.lv.slice(0,4).reduce(function(s,x){return s+(x?x.score:0)},0)}
+function starsFor(p){return p>=90?3:p>=75?2:p>=60?1:0}
+function starHtml(n){var s="";for(var i=0;i<3;i++)s+=i<n?"★":'<span class="off">★</span>';return '<span class="stars" aria-label="'+n+' of 3 stars">'+s+'</span>'}
+function prep(q){var o=shuffle(q.o);return{q:q.q,a:q.o[0],opts:o,h:q.h,e:q.e}}
+
+function home(){
+  G=null;
+  var done=P.lv.slice(0,4).filter(function(x){return x&&x.pct>=60}).length;
+  var all3=P.lv.slice(0,4).every(function(x){return x&&x.stars===3});
+  var h='<div class="top"><div class="brand"><h1>Populations <span>Showdown</span></h1><p>80 questions. 5 levels. Unit 3 Populations quiz prep.</p></div>'+
+   '<div class="board"><div class="stat"><b>'+totalScore()+'</b><small>Points</small></div><div class="stat"><b>'+done+'/4</b><small>Levels</small></div></div></div>';
+  if(done===4)h+='<div class="champ"><h2>'+(all3?"Perfect season":"Champion")+'</h2><p>All four levels cleared. '+(all3?"Three stars everywhere. You are ready.":"Replay any level under 3 stars to lock it in before the quiz.")+'</p></div>';
+  h+='<div class="levels">';
+  LV.forEach(function(l,i){
+    var r=P.lv[i],u=unlocked(i),n=i===4?Q.length:Q.filter(function(q){return q.l===i}).length;
+    h+='<button class="lvl" data-lv="'+i+'"'+(u?'':' disabled')+'><div class="num">'+(i+1)+'</div><div><h2>'+l.n+'</h2><p>'+l.s+' &middot; '+n+' questions</p></div>'+
+      '<div class="meta">'+(i===4?(u?(r?'<div class="stars">CHAMP</div><div>Won it</div>':'<div>Best run '+(P.best7||0)+'/'+Q.length+'</div>'):'<div>Locked<br>Clear level 4</div>'):(u?(r?starHtml(r.stars)+'<div>Best '+r.pct+'%</div>':'<div>Not played</div>'):'<div>Locked<br>Score 60% on level '+i+'</div>'))+'</div></button>';
+  });
+  h+='</div><div class="note">How it works: each level opens with a Film Room lesson, then the questions. Miss one and it comes back a few questions later until you get it right. Stars count first tries only. 100 points per correct answer, plus streak bonuses. A hint costs half the points for that question. Score 60% to unlock the next level. 90% earns 3 stars. Clear level 4 to unlock Game 7: all 80 questions, no hints, and one miss sends you back to zero. Missed questions come back at the end so you can run them again.</div>';
+  app.innerHTML=h;
+  app.querySelectorAll(".lvl").forEach(function(b){b.onclick=function(){film(+b.dataset.lv)}});
+}
+
+function film(i){
+  G=null;
+  var h='<div class="bar"><button class="link" id="quit">&larr; Levels</button><span class="tag">Level '+(i+1)+' &middot; '+LV[i].n+'</span></div>'+
+   '<div class="film"><h2 style="font-size:32px;text-transform:uppercase">Film room</h2><p style="color:var(--mute);margin:4px 0 0">Study the tape before tip-off. Read each one out loud. Everything in this level comes from these.</p><ol>';
+  FILM[i].forEach(function(f){h+='<li>'+f+'</li>'});
+  h+='</ol><div class="acts" style="justify-content:flex-start"><button class="btn" id="go">I studied it. Start level '+(i+1)+'</button></div></div>';
+  app.innerHTML=h;window.scrollTo(0,0);
+  document.getElementById("quit").onclick=home;
+  var g=document.getElementById("go");g.onclick=function(){start(i)};g.focus();
+}
+function start(i,items,practice){
+  var src=items||shuffle(i===4?Q:Q.filter(function(q){return q.l===i})).map(prep);
+  G={i:i,n:src.length,sudden:i===4&&!practice,dead:false,items:src,k:0,score:0,ok:0,streak:0,hint:false,sel:-1,answered:false,missed:[],practice:!!practice,pts:0};
+  play();
+}
+function play(){
+  var q=G.items[G.k],t=G.items.length,L=["A","B","C","D"];
+  var h='<div class="bar"><button class="link" id="quit">&larr; Levels</button><span class="tag">Level '+(G.i+1)+' &middot; '+LV[G.i].n+(G.practice?" &middot; Practice":"")+'</span></div>'+
+   '<div class="prog" role="progressbar" aria-valuemin="0" aria-valuemax="'+t+'" aria-valuenow="'+G.k+'"><i style="width:'+Math.round(G.k/t*100)+'%"></i></div>'+
+   '<div class="qcard"><div class="qn"><span>'+(q.retry?'Comeback question':'Question '+(G.k+1)+' of '+t)+'</span><span>Score '+G.score+' &middot; Streak '+G.streak+'</span></div><h2 class="q">'+q.q+'</h2><div class="opts">';
+  q.opts.forEach(function(o,j){
+    var c="opt";
+    if(G.answered){if(o===q.a)c+=" right";else if(j===G.sel)c+=" wrong";else c+=" dim"}
+    h+='<button class="'+c+'" data-j="'+j+'"'+(G.answered?' disabled':'')+'><span class="k">'+L[j]+'</span><span>'+o+'</span></button>';
+  });
+  h+='</div>';
+  if(!G.answered){
+    h+='<div class="hintrow">'+(G.hint||G.sudden?'':'<button class="btn ghost" id="hint">Use hint (half points)</button>')+'<span style="color:var(--mute);font-size:13px">Tip: press 1 to 4 on a keyboard</span></div>';
+    if(G.hint&&!G.sudden)h+='<div class="hint">Hint: '+q.h+'</div>';
+  }else{
+    var good=q.opts[G.sel]===q.a,last=G.k===t-1;
+    if(G.dead){h+='<div class="fb bad"><h3>Back to zero</h3><p>You made it to '+G.k+' in a row. Correct answer: <b>'+q.a+'</b>. '+q.e+'</p><p style="color:var(--orange-soft)">Lock this one in. The next run is reshuffled. Best run: '+P.best7+'/'+t+'.</p><button class="btn" id="next">Start over from question 1</button></div></div>';app.innerHTML=h;wire();return}
+    var praise=["Swish.","Bucket.","And one!","Nothing but net.","Money."],miss=["Rim out.","Off the backboard.","Airball. Shake it off."];
+    h+='<div class="fb '+(good?'good':'bad')+'"><h3>'+(good?praise[G.k%praise.length]+' +'+G.pts:miss[G.k%miss.length])+'</h3><p>'+(good?'Why: ':'Correct answer: <b>'+q.a+'</b>. ')+q.e+'</p>'+(good?'':'<p style="color:var(--orange-soft)">Read that once out loud. This question comes back in a few plays.</p>')+'<button class="btn" id="next">'+(last?'See results':'Next question')+'</button></div>';
+  }
+  h+='</div>';
+  app.innerHTML=h;wire();
+}
+function wire(){
+  document.getElementById("quit").onclick=home;
+  app.querySelectorAll(".opt").forEach(function(b){b.onclick=function(){pick(+b.dataset.j)}});
+  var hb=document.getElementById("hint");if(hb)hb.onclick=function(){G.hint=true;play()};
+  var nb=document.getElementById("next");if(nb){nb.onclick=next;nb.focus()}
+}
+function pick(j){
+  if(G.answered)return;var q=G.items[G.k];
+  G.sel=j;G.answered=true;
+  if(q.opts[j]===q.a){
+    if(!q.retry)G.ok++;G.streak++;G.pts=(q.retry?25:(G.hint?50:100))+Math.min((G.streak-1)*10,50);G.score+=G.pts;
+  }else if(G.sudden){
+    G.dead=true;G.pts=0;if(G.k>(P.best7||0)){P.best7=G.k;save()}
+  }else{
+    G.streak=0;G.pts=0;if(!q.retry)G.missed.push(q);
+    G.items.splice(Math.min(G.k+3,G.items.length),0,{q:q.q,a:q.a,opts:shuffle(q.opts),h:q.h,e:q.e,retry:true});
+  }
+  play();
+}
+function next(){
+  if(G.dead){start(4);window.scrollTo(0,0);return}
+  G.k++;G.hint=false;G.sel=-1;G.answered=false;
+  if(G.k>=G.items.length)results();else{play();window.scrollTo(0,0)}
+}
+function results(){
+  var t=G.n,pct=Math.round(G.ok/t*100),st=starsFor(pct),pass=pct>=60;
+  if(G.sudden){P.best7=G.n;}
+  if(!G.practice){
+    var o=P.lv[G.i];
+    if(!o||pct>o.pct||(pct===o.pct&&G.score>o.score)){P.lv[G.i]={pct:pct,stars:st,score:G.score}}
+    else{P.lv[G.i]={pct:Math.max(o.pct,pct),stars:Math.max(o.stars,st),score:Math.max(o.score,G.score)}}
+    save();
+  }
+  var head=G.sudden?"Game 7 champion":G.practice?"Practice done":(pass?(st===3?"Perfect half":"Level cleared"):"Run it back");
+  var h='<div class="res"><div class="tag">Level '+(G.i+1)+' &middot; '+LV[G.i].n+'</div><h2>'+head+'</h2>'+(G.practice?'':starHtml(st))+
+   '<div class="big"><div class="stat"><b>'+G.ok+'/'+t+'</b><small>Correct</small></div><div class="stat"><b>'+pct+'%</b><small>Accuracy</small></div><div class="stat"><b>'+G.score+'</b><small>Points</small></div></div>';
+  if(!G.practice)h+='<p style="color:var(--mute)">'+(pass?(G.sudden?'Every question right in one run. You own this unit.':G.i<3?'Level '+(G.i+2)+' is unlocked.':'Game 7 is unlocked. Every question, no misses allowed.'):'You need 60% to unlock the next level. Read the answers below, then go again.')+'</p>';
+  h+='</div>';
+  if(G.missed.length){
+    h+='<div class="miss"><h3>Review these ('+G.missed.length+')</h3>';
+    G.missed.forEach(function(q){h+='<div>'+q.q+'<br><b>'+q.a+'</b><br><span style="color:var(--mute)">'+q.e+'</span></div>'});
+    h+='</div>';
+  }
+  h+='<div class="acts">';
+  if(G.missed.length)h+='<button class="btn" id="again">Replay missed ('+G.missed.length+')</button>';
+  h+='<button class="btn ghost" id="retry">Replay level</button>';
+  if(!G.practice&&pass&&G.i<4)h+='<button class="btn" id="nxt">Next level</button>';
+  h+='<button class="btn ghost" id="lv">All levels</button></div>';
+  app.innerHTML=h;window.scrollTo(0,0);
+  var i=G.i,m=G.missed.slice();
+  var a=document.getElementById("again");if(a)a.onclick=function(){start(i,shuffle(m).map(function(q){return{q:q.q,a:q.a,opts:shuffle(q.opts),h:q.h,e:q.e}}),true)};
+  document.getElementById("retry").onclick=function(){start(i)};
+  var n=document.getElementById("nxt");if(n)n.onclick=function(){film(i+1)};
+  document.getElementById("lv").onclick=home;
+}
+document.addEventListener("keydown",function(e){
+  if(!G||G.answered||e.ctrlKey||e.metaKey||e.altKey)return;
+  var j="1234".indexOf(e.key);if(j>-1&&j<G.items[G.k].opts.length&&document.querySelector(".opt"))pick(j);
+});
+home();
+</script>
