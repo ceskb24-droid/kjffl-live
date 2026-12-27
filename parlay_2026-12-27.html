@@ -1,0 +1,42 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>10-leg parlay, Sun Dec 27</title>
+<style>
+:root{--bg:#0B1F19;--panel:#1B3F33;--line:rgba(255,255,255,.1);--mint:#A9C1B6;--gold:#F0B83A;--green:#3CC283;--red:#F0706B;--blue:#6FB1F2}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#fff;font:15px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:640px;margin:0 auto;padding:20px 16px 40px}h1{font-size:27px;margin:0 0 4px;letter-spacing:-.01em}.sub,.upd{color:var(--mint);font-size:13px}
+.sum{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:16px 0 8px}.sum div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:12px;color:var(--mint)}.sum b{display:block;font-size:25px;color:#fff;font-variant-numeric:tabular-nums}
+#state{font-weight:700;margin:12px 0}.g{color:var(--mint);font-size:13px;margin:18px 0 6px;display:flex;justify-content:space-between;gap:10px}
+.leg{background:var(--panel);border:1px solid var(--line);border-left:5px solid var(--mint);border-radius:12px;padding:12px 14px;margin-bottom:8px}
+.leg.hit{border-left-color:var(--green)}.leg.miss{border-left-color:var(--red)}.leg.live{border-left-color:var(--blue)}.leg.check{border-left-color:var(--gold)}
+.r{display:flex;justify-content:space-between;gap:10px;align-items:baseline}.nm{font-weight:700;font-size:16px}.y{font-size:21px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}.y small{font-size:13px;color:var(--mint);font-weight:500}
+.bar{height:8px;border-radius:9px;background:rgba(255,255,255,.12);margin:9px 0 7px;overflow:hidden}.bar i{display:block;height:100%;background:var(--blue)}.hit .bar i{background:var(--green)}.miss .bar i{background:var(--red)}
+.t{font-size:13px;color:var(--mint)}.hit .t{color:var(--green)}.miss .t{color:var(--red)}.live .t{color:var(--blue)}.check .t{color:var(--gold)}
+</style></head><body><div class="wrap"><h1>10-leg parlay</h1><div class="sub">Sunday, December 27, 2026. All ten legs have to hit.</div>
+<div class="sum"><div><b id="h">0</b>There</div><div><b id="l">0</b>Live</div><div><b id="p">10</b>To start</div><div><b id="m">0</b>Missed</div></div>
+<div id="state">Waiting for the first kickoff</div><div class="upd" id="u">Connecting to scores</div><div id="list"></div></div>
+<script>
+const LEGS=[["CAR","PIT","Sun 1:00 PM ET","Jaylen Warren","PIT","rushing",40],["TB","ATL","Sun 1:00 PM ET","Cade Otton","TB","receiving",25],["ARI","NO","Sun 1:00 PM ET","Trey McBride","ARI","receiving",60],["ARI","NO","Sun 1:00 PM ET","Juwan Johnson","NO","receiving",30],["CLE","BAL","Sun 1:00 PM ET","Zay Flowers","BAL","receiving",60],["CLE","BAL","Sun 1:00 PM ET","Harold Fannin Jr.","CLE","receiving",40],["NE","NYJ","Sun 1:00 PM ET","Eli Raridon","NE","receiving",25],["NE","NYJ","Sun 1:00 PM ET","Hunter Henry","NE","receiving",20],["TEN","LV","Sun 4:05 PM ET","Brock Bowers","LV","receiving",60],["SF","KC","Sun 4:25 PM ET","Keenan Allen","","receiving",30]];
+const BASE='https://site.api.espn.com/apis/site/v2/sports/football/nfl/',$=i=>document.getElementById(i);
+const NM=n=>n.replace(/[.']/g,'').replace(/\s+(Jr|Sr|II|III|IV|V)$/i,'').trim().toLowerCase(),fix=x=>({LA:'LAR',WSH:'WAS'}[x]||x);
+let G={},BOX={},ok=false;
+async function pull(){const j=await(await fetch(BASE+'scoreboard?seasontype=2&week=16&dates=2026',{cache:'no-store'})).json(),g={};
+ for(const e of j.events){const c=e.competitions[0],h=c.competitors.find(x=>x.homeAway==='home'),a=c.competitors.find(x=>x.homeAway==='away');g[fix(a.team.abbreviation)+'_'+fix(h.team.abbreviation)]={id:e.id,as:a.score,hs:h.score,st:c.status.type.state,done:c.status.type.completed,d:c.status.type.shortDetail}}
+ G=g;ok=true;
+ await Promise.all([...new Set(LEGS.map(l=>l[0]+'_'+l[1]))].map(async k=>{const x=g[k];if(!x||x.st==='pre')return;try{const b=await(await fetch(BASE+'summary?event='+x.id,{cache:'no-store'})).json(),o={};
+  for(const t of(b.boxscore&&b.boxscore.players)||[])for(const s of t.statistics){const i=s.labels.indexOf('YDS');if(i<0)continue;for(const a of s.athletes)o[NM(a.athlete.displayName)+'|'+s.name]={y:parseFloat(a.stats[i])||0,t:fix(t.team&&t.team.abbreviation||'')}}
+  if(b.boxscore&&b.boxscore.players)BOX[k]=o}catch(e){}}))}
+function draw(){let h=0,l=0,p=0,m=0,c=0,out='',last='';
+ for(const[a,b,ko,n,tm,st,need]of LEGS){const k=a+'_'+b,g=G[k],r=(BOX[k]||{})[NM(n)+'|'+st],y=r?r.y:0;let cls='',txt='Kickoff '+ko;
+  if(!g||g.st==='pre')p++;
+  else if(!BOX[k]){l++;cls='live';txt='Waiting for player stats'}
+  else if(y>=need){h++;cls='hit';txt=g.done?'Hit':'There, game still live'}
+  else if(g.done&&!r){c++;cls='check';txt='No '+st+' stats listed. Check the slip: a player who sat out may be void'}
+  else if(g.done){m++;cls='miss';txt='Missed by '+(need-y)}
+  else{l++;cls='live';txt='Needs '+(need-y)+' more'}
+  if(k!==last){out+='<div class="g"><span>'+a+' at '+b+'</span><span>'+(g&&g.st!=='pre'?a+' '+g.as+', '+b+' '+g.hs+' · '+g.d:ko)+'</span></div>';last=k}
+  const team=tm||(r&&r.t)||'';
+  out+='<div class="leg '+cls+'"><div class="r"><span class="nm">'+n+(team?' ('+team+')':'')+'</span><span class="y">'+y+' <small>of '+need+'+ '+(st==='rushing'?'rush':'rec')+' yds</small></span></div><div class="bar"><i style="width:'+Math.max(0,Math.min(100,y/need*100))+'%"></i></div><div class="t">'+txt+'</div></div>'}
+ $('list').innerHTML=out;$('h').textContent=h;$('l').textContent=l;$('p').textContent=p;$('m').textContent=m;
+ $('state').textContent=m?'Ticket lost: '+m+(m===1?' leg':' legs')+' missed':h===10&&LEGS.every(x=>G[x[0]+'_'+x[1]].done)?'All ten hit':c?'Still open. Check '+c+(c===1?' leg':' legs')+' on the slip':p===10?'Waiting for the first kickoff':'Still alive, '+h+' of 10 there'}
+async function tick(){try{await pull();$('u').textContent='Updated '+new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})+', refreshes every 45 seconds'}catch(e){$('u').textContent='Scores are not loading, retrying'}draw()}
+draw();tick();setInterval(tick,45000);
+</script></body></html>
